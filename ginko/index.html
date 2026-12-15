@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>融資の判断</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="融資の判断"><meta name="theme-color" content="#0f4c5c"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1518);--ink:light-dark(#10201f,#e9f1f1);--sub:light-dark(#4a5d60,#a6bbbe);--zone:light-dark(#e8f1f2,#16262b);--line:light-dark(#b9ccd0,#34494f);--co:light-dark(#0f4c5c,#8fd0df);--strip:#0f4c5c;--on:light-dark(#fff,#0c1518);--red:light-dark(#c92f16,#ff8a73)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+.w{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}h2{font:700 30px/1.3 "Zen Old Mincho","Hiragino Mincho ProN",serif}h3{font-size:18px;line-height:1.5}
+button{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);padding:6px 16px;border-radius:3px;cursor:pointer}
+button.pri{background:var(--co);color:var(--on);border-color:var(--co);font-weight:700}button:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true]{border:2px solid var(--co);background:var(--zone);font-weight:700}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+.sm{font-size:14px;color:var(--sub);line-height:1.65}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}a{color:var(--co)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{background:var(--strip);color:#fff}header .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px;padding-block:10px}
+header h1{font:700 22px/1.4 "Zen Old Mincho","Hiragino Mincho ProN",serif}header button{background:none;color:#fff;border-color:#ffffff80}
+main{padding-block:24px 72px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px;background:var(--zone);padding:18px 20px;margin-top:20px}
+.figs b{display:block;font-size:32px;line-height:1.2;color:var(--co);font-variant-numeric:tabular-nums}
+.file{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 4px}
+.file:hover{background:var(--zone)}.file .n{font:700 24px/1 "Zen Old Mincho",serif;color:var(--co)}.file b{display:block}
+.stamp{display:inline-grid;place-items:center;flex:none;width:58px;height:58px;border:3px solid var(--red);border-radius:50%;color:var(--red);font:700 16px/1.1 "Zen Old Mincho",serif;rotate:-8deg}
+.stamp.off{border-style:dashed;border-color:var(--line);color:var(--sub);font-size:13px;rotate:0deg}
+section{margin-top:32px}section>h3{border-bottom:2px solid var(--co);padding-bottom:4px;margin-bottom:12px;font-size:20px}
+.two{display:grid;gap:8px 40px}@media(min-width:780px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:14px}caption{text-align:left;font-weight:700;padding:4px 0}
+td,th{padding:5px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:400}td:first-child,th:first-child{text-align:left}th{font-size:14px;color:var(--sub)}.sum td{font-weight:700}.neg{color:var(--red)}
+.ind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;border-bottom:1px solid var(--line);padding:8px 0}.ind b{font-size:20px;font-variant-numeric:tabular-nums}.ind .sm{grid-column:1/-1}
+.qa{background:var(--zone);padding:12px 16px;margin-top:10px}
+.dec{background:var(--zone);padding:20px;display:grid;gap:20px}.dec label,.lab{font-weight:700;display:block}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--co)}.val{font-size:30px;font-weight:700;line-height:1.2;color:var(--co);font-variant-numeric:tabular-nums}
+.tl{border-left:3px solid var(--co);margin:0;padding:0 0 0 20px;list-style:none}.tl li{padding-bottom:12px}.tl b{color:var(--co)}
+.verdict{display:flex;gap:20px;align-items:center;background:var(--zone);padding:20px}.verdict .stamp{width:84px;height:84px;font-size:22px}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:700;min-height:32px}
+</style></head><body>
+<header><div class="w"><h1>融資の判断</h1><button id="home">案件の一覧へ</button></div></header>
+<main class="w" id="m"></main>
+<script>
+{
+const $=i=>document.getElementById(i),F=2,YEN=n=>{const a=Math.abs(n),s=n<0?'−':'';return a>=100?s+(a/100).toFixed(a%100?2:0).replace(/0$/,'')+'億円':s+Math.round(a*10)/10+'百万円'},num=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('ja');
+// p:[売上,営業利益,支払利息,純利益,償却]x2  b:[現金,売掛,在庫,固定,借入,純資産]x2（百万円）
+const C=[
+{n:'麦の輪ベーカリー',k:'製パン・販売',a:100,t:5,pd:3,mx:3.2,c:50,cn:'店舗の土地',d:'県内に8店舗。古くなったオーブンを入れ替えたい。電気代が下がる見込み。',p:[[620,31,3,18,22],[650,34,3,20,22]],b:[[70,45,20,210,160,130],[82,47,21,208,150,148]],q:[['売上が伸びた理由は？','値上げが4%、客数はほぼ横ばいです。常連さんは離れていません。'],['小麦の値上がりへの対策は？','半年分の価格を先に決めています。それ以上は、値上げで対応します。'],['ほかの銀行にも相談している？','取引のある信用金庫から、3.3%前後と言われています。'],['後継ぎは？','娘が専務です。5年前から店の運営を任せています。']],e:['新しいオーブンで光熱費が下がった。','小さな値上げを続け、利益は横ばい。','予定どおり返済が終わった。'],x:['大型店が近くにでき、客数が減った。','3店舗を閉めたが、赤字が続いた。','資金が尽き、営業を終えた。'],h:'借入は利益と減価償却から返す',l:'返済に使えるお金は、ざっくり「純利益＋減価償却費」です。この会社は年42百万円。新しい借入100百万円を足しても、現金を引いた借入を約4年で返せます。減価償却は会計上の費用ですが、現金は出ていきません。'},
+{n:'ノルデ雑貨',k:'北欧雑貨の卸売・ネット販売',a:200,t:3,pd:22,mx:6,c:40,cn:'在庫の一部',d:'売上が1年で2倍以上。さらに仕入れを増やす資金がほしい。「利益は過去最高です」と社長。',p:[[400,28,2,17,4],[900,54,9,30,6]],b:[[60,50,60,20,80,60],[18,170,210,30,260,90]],q:[['在庫はなぜ増えた？','売れ筋を切らしたくなくて。去年の秋冬物が、少し残っています。'],['代金はいつ入る？','大手の量販店が増えて、入金は3か月後になりました。仕入れ先への支払いは翌月です。'],['来月の資金繰りは？','正直ぎりぎりです。今回の融資が入れば大丈夫です。'],['粗利は変わった？','大手向けは値引きがあるので、少し下がっています。']],e:['在庫を減らし、入金の早い取引先を増やした。','成長は落ち着いたが、資金繰りは安定した。','無事に返済した。'],x:['売上は増えたが、入金が追いつかなかった。','売れ残りを値引きし、赤字になった。','黒字を報告した翌年に、支払いができなくなった。'],h:'黒字でも現金が足りなければ倒産する',l:'純利益は30百万円なのに、営業キャッシュフローは大きなマイナスです。売掛金と在庫が利益よりずっと速く増えたためです。急成長する会社ほど、先に出ていくお金が増えます。「増加運転資金」と呼ばれます。'},
+{n:'湯乃杜旅館',k:'温泉旅館',a:250,t:7,pd:20,mx:5,c:300,cn:'旅館の土地と建物（先順位の抵当を除いた評価額）',d:'客室を改装し、単価を上げたい。長く赤字だったが、今期は営業黒字に戻った。',p:[[300,-30,16,-48,30],[380,18,16,1,28]],b:[[30,12,8,900,820,60],[35,14,8,880,810,61]],q:[['黒字に戻った理由は？','海外のお客様が増えました。平日の稼働率が4割から6割になっています。'],['改装の効果は？','先に改装した3室は、単価が1.5倍でも予約が埋まっています。'],['人は足りている？','仲居が足りず、満室にできない日があります。'],['今の借入の返済は？','昨年から、元本の返済を少なくしてもらっています。']],e:['改装した部屋の単価が上がった。','人手不足は続くが、利益が積み上がった。','返済を終え、借入も減り始めた。'],x:['工事が延び、繁忙期を逃した。','海外客が減り、返済が滞った。','営業を停止し、土地と建物が売られた。'],h:'担保が減らすのは「倒産の確率」ではなく「損の大きさ」',l:'すぐ返し切れる会社ではありません。それでも、倒産したときに担保で多くを回収できれば、予想される損は小さくなります。ただし現実には、旅館の売却は時間がかかり、評価額どおりに売れるとは限りません。担保だけを頼りに貸すのは危険です。'},
+{n:'大岬建設',k:'住宅・店舗の建設',a:300,t:3,pd:45,mx:6.5,c:30,cn:'資材置き場',d:'売上が25%増え、利益も1.5倍。工事が増えたので運転資金がほしい。',p:[[1200,30,8,12,10],[1500,42,12,18,10]],b:[[90,200,80,120,250,110],[40,520,90,118,420,128]],q:[['売掛金が増えた理由は？','年度末に、大きな工事がまとまって完成しまして。入金はこれからです。'],['その工事の契約書を見せてもらえる？','担当者が不在で……後日お送りします。'],['一番大きな請求先は？','大岬ホールディングスです。ええ、社長の兄の会社です。'],['税理士はずっと同じ？','今年、代わりました。前の方とは、考え方が合わなくて。']],e:['グループ会社からの入金が進んだ。','工事を絞り、どうにか利益を確保した。','返済は終わったが、後に会計の誤りを訂正した。'],x:['売掛金の入金がないまま、半年が過ぎた。','架空の売上が見つかった。','破産した。売掛金の多くは回収できなかった。'],h:'売上より速く増える売掛金を疑う',l:'売掛金は、61日分から127日分へ増えました。売上は立っているのに、お金が入っていません。書類が出てこない、請求先が身内の会社、税理士の交代も重なります。ひとつずつなら説明がつくこともありますが、重なるときは粉飾を疑い、証拠を見るまで貸しません。'},
+{n:'清瀬精密',k:'医療機器の部品製造',a:500,t:5,pd:1,mx:2.6,c:500,cn:'工場の土地と建物',d:'海外メーカーからの注文が増え、工場を増やす。財務はきわめて健全。',p:[[2400,260,5,175,110],[2600,290,5,198,115]],b:[[520,400,180,900,350,1350],[640,430,190,915,330,1520]],q:[['ほかの銀行にも相談している？','はい。メガバンクからは2.7%、無担保と聞いています。'],['大口の取引先は？','最大でも売上の18%です。国内外の12社に納めています。'],['為替の影響は？','輸出は売上の3割。半分は先物で為替を固定しています。'],['自己資金では足りない？','足りますが、手元に余裕を残したいのです。']],e:['新工場が予定どおり動き始めた。','新しい取引先が2社増えた。','予定どおり返済し、次の相談も来た。'],x:['主力製品に不具合が見つかった。','回収と賠償の費用が重なった。','支援先が見つからず、倒産した。'],h:'優良企業は、銀行を選ぶ側にいる',l:'倒産の心配が小さい会社には、どの銀行も貸したがります。高い金利や担保を求めれば、ほかへ行かれます。利ざやは薄くても、金額が大きく損が少なければ、全体では良い融資です。'},
+{n:'酒場とらや',k:'居酒屋チェーン',a:200,t:5,pd:35,mx:6,c:40,cn:'厨房設備など',d:'15店舗を展開。5店舗を焼肉店に変えて立て直したい。',p:[[1500,30,14,6,60],[1480,19,17,-4,58]],b:[[90,15,12,640,560,70],[45,15,12,650,590,66]],q:[['利益が減った理由は？','人件費と食材です。値上げもしましたが、客数が減りました。'],['焼肉店の実績は？','まだありません。研修を受けたところです。'],['赤字の店は？','15店のうち6店です。契約の都合で、すぐには閉められません。'],['金利が1%上がったら？','利息が6百万円ほど増えます。……厳しいですね。']],e:['赤字の店を閉め、身軽になった。','焼肉店の2店が利益を出し始めた。','どうにか返済した。'],x:['改装費が予算を超えた。','焼肉店の客足が伸びず、利息も増えた。','支払いを止め、民事再生を申し立てた。'],h:'利息を何倍の利益で払えているか',l:'営業利益19百万円に対し、支払利息は17百万円。倍率は約1.1倍で、利益が少し減るか金利が上がれば、利息も払えません。さらに、焼肉店が成功する証拠もありません。新しい事業の期待だけで、今の弱さは埋まりません。'},
+{n:'ソラノート',k:'業務用ソフトの開発',a:150,t:3,pd:40,mx:8,c:0,cn:'なし',d:'売上は2.6倍。営業を増やすため、融資を受けたい。先月、投資家から250百万円の出資を受けた。',p:[[80,-110,1,-112,3],[210,-150,2,-153,5]],b:[[60,12,0,20,30,45],[190,30,0,28,60,142]],q:[['今のお金で何か月もつ？','今の使い方だと、およそ15か月です。'],['解約はどれくらい？','毎月1%ほど。大口ほど長く使ってくれます。'],['次の出資の予定は？','1年後に5億円を目指しています。まだ約束はありません。'],['黒字になるのは？','計画では3年後です。採用を止めれば早まります。']],e:['次の出資が決まり、人を増やした。','赤字は続いたが、売上は3倍になった。','返済後、株式を上場。銀行の取り分は、約束の利息だけだった。'],x:['売上は伸びたが、計画には届かなかった。','次の出資が決まらなかった。','資金が尽き、事業を安く売った。'],h:'融資は、大成功しても利息しかもらえない',l:'良い会社に見えても、良い融資先とは限りません。株主は会社が10倍になれば大きくもうかりますが、銀行がもらえるのは利息だけです。失敗の損は大きいので、4割の確率で返らない相手に、年8%では合いません。こういう会社には、出資の方が向いています。'},
+{n:'ひなた発電合同会社',k:'太陽光発電所の運営だけを行う会社',a:780,t:12,pd:4,mx:3.4,c:300,cn:'発電設備と、電気を売る権利',d:'動いて3年目の発電所。今の借入780百万円を、12年の借入に借り換えたい。電気の売値は、国の制度であと14年固定。',p:[[118,46,13,23,50],[120,48,12,25,50]],b:[[40,10,0,900,840,90],[45,10,0,850,780,102]],q:[['天気が悪い年は？','発電量は、悪い年で平均より8%ほど少なくなります。'],['設備が壊れたら？','保険とメーカー保証があります。交換の積み立てもしています。'],['発電を止められることは？','電気が余る春に、出力を抑えるよう求められます。年に2%ほどです。'],['親会社がつぶれたら？','発電所は別の会社です。運営の引き継ぎ先も決まっています。']],e:['計画に近い発電量が続いた。','出力を抑える日が増えたが、返済には余裕があった。','予定どおり返済した。'],x:['大雨で斜面が崩れ、設備が壊れた。','保険で足りない工事費が膨らんだ。','返済できず、設備が売られた。'],h:'会社の規模より、事業が生む現金を見る',l:'借入は多く見えますが、売値が決まっていて現金の動きが読めます。返済前の現金は年98百万円。12年で均等に返すと、元本は年65百万円、初年度の利息は約27百万円。合わせても現金で払えますが、余裕は大きくありません。こうした事業の現金だけを頼りにする融資が、プロジェクトファイナンスです。'},
+{n:'みなと水産',k:'冷凍魚の輸入・卸売',a:150,t:3,pd:18,mx:4.5,c:100,cn:'冷凍倉庫と在庫',d:'円安で仕入れ代が膨らんだ。年末に向けた仕入れ資金がほしい。',p:[[900,36,4,21,5],[980,8,6,1,5]],b:[[80,90,70,60,150,90],[45,98,110,58,190,91]],q:[['値上げはできている？','スーパーとの値段は半年ごとに決めます。次の見直しは3か月後です。'],['為替の対策は？','去年は何もしていませんでした。今は半分を予約しています。'],['在庫は売れる？','年末向けのエビとカニです。毎年、12月に売り切っています。'],['半分の金額だとどうなる？','仕入れを絞れば回せます。倉庫も担保に出せます。']],e:['値上げが通り、利益が戻った。','為替の予約を続け、仕入れ値が落ち着いた。','予定どおり返済した。'],x:['円安がさらに進んだ。','値上げの前に赤字が膨らんだ。','仕入れ代を払えず、倒産した。'],h:'断る以外に、金額と担保で損を抑える',l:'満額を無担保で貸すには危険です。しかし、金額を半分にすると、100百万円の担保でほぼ守れます。「貸す・貸さない」の2択ではなく、条件を組み立てるのが銀行員の仕事です。会社にとっても、仕入れを絞って続ける道が残ります。'},
+{n:'北街道ロジ',k:'トラック運送',a:200,t:5,pd:10,mx:4.5,c:80,cn:'トラック',d:'古いトラック12台を買い替えたい。運転手の働く時間が制限され、効率を上げる必要がある。',p:[[700,28,6,14,70],[720,22,7,10,68]],b:[[90,75,3,330,290,140],[85,78,3,320,280,149]],q:[['燃料代が上がったら？','主な荷主5社のうち4社とは、燃料代に合わせて運賃が変わる契約です。'],['運転手は足りている？','42人で、2人足りません。賃金は今年5%上げました。'],['買い替えないとどうなる？','修理代が年に15百万円ほどかかっています。'],['ほかの銀行にも相談している？','リース会社の案が、年4.6%ほどの負担です。']],e:['修理代が減り、燃費もよくなった。','運賃の引き上げが通った。','予定どおり返済した。'],x:['運転手が辞め、仕事を断るようになった。','大口の荷主を失った。','トラックを売っても、借入を返し切れなかった。'],h:'減価償却は「自由に使えるお金」ではない',l:'「純利益＋減価償却」は78百万円あり、返す力はありそうです。ただし運送業では、トラックを買い替え続けないと仕事が続きません。償却分の多くは、次の車両に使われます。だから見かけより余裕は小さく、その分の危険を金利にのせます。'},
+{n:'みさき都市開発',k:'分譲マンションの開発',a:400,t:2,pd:28,mx:6,c:100,cn:'開発予定の土地（先順位の抵当を除いた評価額）',d:'駅前の土地を買い、マンションを建てたい。完成と販売に3年かかるが、2年の融資を希望。',p:[[350,40,12,18,8],[420,52,20,20,8]],b:[[80,20,420,90,380,150],[40,22,680,88,580,170]],q:[['2年後はどう返す？','その時に借り換える予定です。今までもそうしてきました。'],['今の在庫は？','郊外の物件が、予定より遅れて14戸残っています。'],['建設費は決まっている？','まだ見積もりです。去年より15%ほど上がっています。'],['金利が上がったら？','買う方のローンも重くなるので、値段に響くかもしれません。']],e:['別の銀行が借り換えに応じた。','建設費は増えたが、駅前の人気に救われた。','販売が終わり、返済した。'],x:['住宅ローンの金利が上がり、販売が鈍った。','2年後、借り換えに応じる銀行がなかった。','土地を安く売っても、返済に足りなかった。'],h:'お金が戻る時期と、返す時期を合わせる',l:'お金が入るのは3年後なのに、返すのは2年後です。借り換えできる前提の計画は、金利が上がり、銀行が慎重になった時に行き詰まります。すでに売れ残りもあります。期間を延ばし、販売の見通しが立ってから考え直す案件です。'},
+{n:'三葉プレス工業',k:'自動車部品の製造',a:300,t:5,pd:15,mx:4.2,c:150,cn:'工場の土地',d:'電気自動車向けの部品を作る設備を入れたい。業績は安定している。',p:[[1100,66,6,40,55],[1180,71,6,43,58]],b:[[150,150,60,420,310,330],[165,162,64,440,320,370]],q:[['一番大きな取引先は？','1社で売上の72%です。40年の付き合いです。'],['その会社の見通しは？','来年、部品の調達先を見直すそうです。うちは残ると信じています。'],['新しい設備は、ほかの会社にも使える？','半分は汎用の機械です。残りは、その会社の専用です。'],['まず半分だけ入れることは？','できます。汎用の機械から始めれば、ほかの会社の仕事も受けられます。']],e:['調達先の見直しで、契約が続いた。','新しい取引先ができ、依存が5割に下がった。','予定どおり返済した。'],x:['最大の取引先が、別の会社に切り替えた。','専用の設備が使われないまま残った。','売上が半分になり、倒産した。'],h:'決算書は過去を映す。依存は数字の外にある',l:'指標だけなら優良企業です。しかし、売上の72%が1社に集まり、その会社が調達先を見直しています。決算書に表れない危険は、話を聞いて見つけます。まず汎用の設備から半分だけ貸し、工場の土地を担保にすれば、危険を抑えて関係を作れます。'}];
+// 期待損益（融資額に対する単純化したモデル。倒産は期間の中間で起きるとする）
+const lgd=(c,A,col)=>1-(col?Math.min(.9,Math.max(.2,c.c/A)):.2);
+const ev=(c,o,pd=c.pd)=>{if(!o.sz||o.r>mx(c,o.col)+1e-9)return 0;const A=c.a*o.sz,q=pd/100;return A*((o.r-F)/100*c.t*(1-q/2)-q*lgd(c,A,o.col))};
+const mx=(c,col)=>c.mx-(col?.5:0);
+const be=(c,o,pd)=>{const q=pd/100;return F+q*lgd(c,c.a*o.sz,o.col)/(c.t*(1-q/2))*100};
+const best=c=>{let m={sz:0,r:0,col:false,v:0};for(const sz of [1,.5])for(const col of c.c?[false,true]:[false]){const o={sz,col,r:mx(c,col)};o.v=ev(c,o);if(o.v>m.v)m=o}return m};
+const grade=(c,o)=>{const g=(best(c).v-ev(c,o))/c.a*100;return g<=.6?['秀','ほぼ最善の判断']:g<=2?['良','おおむね良い判断']:g<=6?['可','もう一歩の判断']:['否','見直したい判断']};
+const desc=o=>o.sz?`${o.sz==1?'満額':'半額'}、年${o.r.toFixed(1)}%、${o.col?'担保あり':'担保なし'}`:'融資しない';
+let S={};const KEY='ginko-yushi';try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}let saveOK=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{saveOK=false}};
+let cur=-1,ask=[],o={},est=10;
+
+function home(){cur=-1;$('home').hidden=true;const r=Object.entries(S).filter(([i])=>C[i]),tot=r.reduce((s,[,v])=>s+v.pl,0),good=r.filter(([i,v])=>['秀','良'].includes(grade(C[i],v.o)[0])).length,err=r.length?r.reduce((s,[i,v])=>s+Math.abs(v.est-C[i].pd),0)/r.length:0;
+$('m').innerHTML=`<h2>その融資、通しますか</h2><p style="margin-top:8px;max-width:44em">決算書を読み、社長に質問して、貸すかどうかと条件を決めます。数年後、返済か倒産かが分かります。会社はすべて架空です。</p>
+<div class="figs"><div><b>${r.length}/12</b>決裁した案件</div><div><b class="${tot<0?'neg':''}">${YEN(tot)}</b>銀行の累計損益</div><div><b>${r.length?good+'件':'なし'}</b>良い判断（秀・良）</div><div><b>${r.length?err.toFixed(0)+'ポイント':'なし'}</b>倒産確率の見立てのずれ</div></div>${saveOK?'':'<p class="neg">記録を保存できません。プライベートブラウズを解除してください。</p>'}
+<section><h3>届いている案件</h3>${C.map((c,i)=>{const v=S[i];return `<button class="file" id="c${i}" data-i="${i}"><span class="n">${i+1}</span><span><b>${c.n}</b><span class="sm">${c.k}　希望 ${YEN(c.a)}・${c.t}年${v?'<br>'+desc(v.o)+(v.res=='no'?'':v.res=='lost'?'：他行へ':v.res=='def'?'：倒産':'：完済')+'、損益 '+YEN(v.pl):''}</span></span><span class="stamp ${v?'':'off'}">${v?grade(c,v.o)[0]:'未決'}</span></button>`}).join('')}</section>
+<section><h3>決算書の見方</h3>${G.map(g=>`<details><summary>${g[0]}</summary><p>${g[1]}</p></details>`).join('')}</section>
+<section><p class="sm">返済と倒産は確率で決まるので、良い判断でも損をすることがあります。倒産確率や損益は、学ぶために簡単にした数字で、借入は期限にまとめて返すものとして計算しています。実際の審査では、もっと多くのことを確かめます。</p><p style="margin-top:10px"><a href="../">経済よみを開く</a></p></section>`;scrollTo(0,0)}
+const G=[['損益計算書（PL）','1年でいくらもうけたか。営業利益は本業のもうけ、純利益は利息や税金まで引いた残りです。'],['貸借対照表（BS）','ある日の時点で、何を持ち、どうやってお金を集めたか。資産＝負債＋純資産が必ず成り立ちます。'],['キャッシュフロー計算書（CF）','現金の出入り。営業CFがマイナスなら、本業で現金が減っています。利益との差が大きいときは、売掛金と在庫を見ます。'],['倒産確率から金利を決める','予想される損 ＝ 貸すお金 × 倒産確率 × 戻ってこない割合。この損に、銀行がお金を集めるコストと経費を足した分より高い金利でないと、平均すると赤字です。'],['戻ってこない割合','担保がなければ、倒産時に戻るのは2割としています。担保があれば、その評価額まで（最大9割）回収できる設定です。']];
+
+function inds(c){const [p0,p]=c.p,[b0,b]=c.b,ta=b[0]+b[1]+b[2]+b[3],cf=p[3]+p[4],days=(x,y)=>Math.round(x[1]/y[0]*365),net=b[4]-b[0];
+return [['営業利益率',(p[1]/p[0]*100).toFixed(1)+'%','営業利益 ÷ 売上高。業種で大きく違うので、前の年とも比べる。前期は'+(p0[1]/p0[0]*100).toFixed(1)+'%。'],['自己資本比率',(b[5]/ta*100).toFixed(0)+'%','純資産 ÷ 総資産。30%以上なら余裕があり、10%を下回ると薄いとされることが多い。'],['借入を返すのにかかる年数',net<=0?'実質無借金':cf<=0?'返せない':(net/cf).toFixed(1)+'年','（借入 − 現金）÷（純利益 ＋ 減価償却）。10年以内が目安。今回の融資は含まない。'],['利息を払う力',(p[1]/p[2]).toFixed(1)+'倍','営業利益 ÷ 支払利息。1倍を下回ると、本業のもうけで利息を払えない。'],['手元の現金',(b[0]/(p[0]/12)).toFixed(1)+'か月分','現金 ÷ 1か月の売上高。1か月分を下回ると、急な支払いに弱い。'],['売掛金の日数',days(b,p)+'日','売掛金 ÷ 売上高 × 365。前期は'+days(b0,p0)+'日。急に延びたら理由を聞く。'],['在庫',(b[2]/(p[0]/12)).toFixed(1)+'か月分','在庫 ÷ 1か月の売上高。前期は'+(b0[2]/(p0[0]/12)).toFixed(1)+'か月分。']]}
+const cell=n=>`<td class="${n<0?'neg':''}">${num(n)}</td>`,tb=(cap,rows,h=['前期','今期'])=>`<table><caption>${cap}</caption><tr><th></th>${h.map(x=>`<th scope="col">${x}</th>`).join('')}</tr>${rows.map(r=>`<tr class="${r[2]?'sum':''}"><td>${r[0]}</td>${r[1].map(cell).join('')}</tr>`).join('')}</table>`;
+function books(c){const [p0,p]=c.p,[b0,b]=c.b,ta=x=>x[0]+x[1]+x[2]+x[3],ot=x=>ta(x)-x[4]-x[5],D=(i)=>b[i]-b0[i];
+const op=p[3]+p[4]-D(1)-D(2)+ot(b)-ot(b0),iv=-(D(3)+p[4]),fi=D(4)+D(5)-p[3];
+return `<div class="two"><div>${tb('損益計算書',[['売上高',[p0[0],p[0]]],['営業利益',[p0[1],p[1]]],['支払利息',[p0[2],p[2]]],['純利益',[p0[3],p[3]],1],['（費用のうち減価償却）',[p0[4],p[4]]]])}${tb('キャッシュフロー計算書',[['営業CF（本業）',[op]],['投資CF（設備など）',[iv]],['財務CF（借入・出資など）',[fi]],['現金の増減',[op+iv+fi],1]],['今期'])}</div><div>${tb('貸借対照表',[['現金',[b0[0],b[0]]],['売掛金',[b0[1],b[1]]],['在庫',[b0[2],b[2]]],['固定資産など',[b0[3],b[3]]],['資産の合計',[ta(b0),ta(b)],1],['借入',[b0[4],b[4]]],['買掛金・その他の負債',[ot(b0),ot(b)]],['純資産',[b0[5],b[5]]],['負債と純資産の合計',[ta(b0),ta(b)],1]])}</div></div>`}
+
+function open(i){cur=i;ask=[];est=10;o={sz:1,r:4,col:false};const c=C[i];$('home').hidden=false;
+$('m').innerHTML=`<p class="sm">案件${i+1}　${c.k}</p><h2>${c.n}</h2><p style="margin-top:8px;max-width:44em">${c.d}</p>
+<div class="figs"><div><b>${YEN(c.a)}</b>希望する金額</div><div><b>${c.t}年</b>返すまでの期間</div><div><b>${c.c?YEN(c.c):'なし'}</b>担保にできるもの${c.c?'<br><span class="sm">'+c.cn+'</span>':''}</div></div>
+<section><h3>決算書</h3><p class="sm">単位：百万円</p>${books(c)}</section>
+<section><h3>指標</h3><div class="two">${inds(c).map(x=>`<div class="ind"><span>${x[0]}</span><b>${x[1]}</b><span class="sm">${x[2]}</span></div>`).join('')}</div></section>
+<section><h3>社長に聞く（2つまで）</h3><div id="qa"></div></section>
+<section><h3>決裁する</h3><div class="dec">
+<div><label for="est">返済が終わるまでに倒産する確率は？</label><div class="val" id="ev"></div><input type="range" id="est" min="1" max="60" value="10"></div>
+<div><span class="lab">融資するか</span><div class="row" id="sz" style="margin-top:6px"><button data-v="1">満額 ${YEN(c.a)}</button><button data-v="0.5">半額 ${YEN(c.a/2)}</button><button data-v="0">融資しない</button></div></div>
+<div id="terms" style="display:grid;gap:20px"><div ${c.c?'':'hidden'}><span class="lab">担保</span><div class="row" id="col" style="margin-top:6px"><button data-v="0">とらない</button><button data-v="1">とる</button></div><p class="sm">担保を求めると、その分、低い金利でないと借りてもらいにくくなります。</p></div>
+<div><label for="rt">金利</label><div class="val" id="rv"></div><input type="range" id="rt" min="2" max="10" step="0.1" value="4"><p class="sm">高すぎると、会社はほかの銀行へ行きます。</p></div>
+<p id="calc"></p></div>
+<button class="pri" id="go">この内容で決裁する</button></div></section>`;qa();upd();scrollTo(0,0)}
+function qa(){const c=C[cur];$('qa').innerHTML=`<div class="row">${c.q.map((q,j)=>`<button id="q${j}" data-j="${j}" ${ask.includes(j)||ask.length>1?'disabled':''}>${q[0]}</button>`).join('')}</div>`+ask.map(j=>`<div class="qa"><b>${c.q[j][0]}</b><p>「${c.q[j][1]}」</p></div>`).join('')}
+function upd(){const c=C[cur];$('ev').textContent=est+'%';$('rv').textContent='年'+o.r.toFixed(1)+'%';$('terms').hidden=!o.sz;
+for(const b of $('sz').children)b.setAttribute('aria-pressed',+b.dataset.v==o.sz);for(const b of $('col').children)b.setAttribute('aria-pressed',!!+b.dataset.v==o.col);
+if(o.sz){const A=c.a*o.sz,L=lgd(c,A,o.col),x=be(c,o,est);$('calc').innerHTML=`<b>あなたの見立てなら、損をしない金利は年${x.toFixed(1)}%以上。</b><br><span class="sm">予想される損 ${YEN(A)} × ${est}% × 戻らない割合${Math.round(L*100)}% ＝ ${YEN(A*est/100*L)}。これに、お金を集めるコストと経費（年${F}%）を足して計算しています。</span>${o.r<x-.05?'<br><span class="neg">今の金利は、これを下回っています。</span>':''}`}}
+function decide(){const c=C[cur],A=c.a*o.sz;let res='no',pl=0;
+if(o.sz){if(o.r>mx(c,o.col)+1e-9)res='lost';else if(Math.random()*100<c.pd){res='def';pl=A*((o.r-F)/100*c.t/2-lgd(c,A,o.col))}else{res='ok';pl=A*(o.r-F)/100*c.t}}
+else res='no';S[cur]={o:{...o},est,res,pl,ask};save();result()}
+function result(){const c=C[cur],v=S[cur],g=grade(c,v.o),B=best(c),e=ev(c,v.o),bad=v.res=='def';
+// 貸さなかった場合は、その後を断定せずモデルの確率だけ示す
+const story=v.res=='ok'||bad?`<ol class="tl">${(bad?c.x:c.e).map((t,j)=>`<li><b>${j==0?'1年目':j==1?'途中':bad?'結末':c.t+'年目'}</b><br>${t}</li>`).join('')}</ol>`:v.res=='lost'?`<p>社長は「その条件なら、ほかにお願いします」と席を立ちました。この会社が受け入れる金利の上限は、${v.o.col?'担保ありで':'担保なしで'}年${mx(c,v.o.col).toFixed(1)}%でした。</p>`:'<p>融資を断りました。損も利益もありません。この会社が返せなかったかどうかは、確率でしか分かりません。</p>';
+$('home').hidden=false;$('m').innerHTML=`<p class="sm">案件${cur+1}　${c.n}</p><h2>${v.res=='ok'?'返済が終わりました':bad?'倒産しました':v.res=='lost'?'ほかの銀行に決まりました':'融資を見送りました'}</h2>
+<div class="verdict" style="margin-top:16px"><span class="stamp">${g[0]}</span><div><h3>${g[1]}</h3><p>${desc(v.o)}</p><p class="sm">${bad&&'秀良'.includes(g[0])?'結果は損でも、判断は悪くありません。確率どおりに外れを引くことはあります。':v.res=='ok'&&'可否'.includes(g[0])&&e<0?'今回は返ってきましたが、同じ条件で何度も貸せば、平均すると損をします。':'この評価は、結果の運ではなく、条件の良さでつけています。'}</p></div></div>
+<div class="figs"><div><b class="${v.pl<0?'neg':''}">${YEN(v.pl)}</b>今回の損益</div><div><b class="${e<0?'neg':''}">${YEN(e)}</b>同じ条件の平均的な損益</div><div><b>${v.est}% → ${c.pd}%</b>倒産確率：あなた → 設定値</div></div>
+<section><h3>その後</h3>${story}</section>
+<section><h3>${c.h}</h3><p style="max-width:44em">${c.l}</p></section>
+<section><h3>最も良かった条件</h3><p>${B.sz?`<b>${desc(B)}</b>。平均で${YEN(B.v)}の利益が見込めます。`:`<b>融資しない</b>。会社が受け入れる金利（上限 年${c.mx.toFixed(1)}%）では、予想される損をまかなえません。`}</p></section>
+<section><h3>社長の答え</h3>${c.q.map((q,j)=>`<div class="qa"><b>${q[0]}</b>${(v.ask||[]).includes(j)?'':' <span class="sm">聞かなかった質問</span>'}<p>「${q[1]}」</p></div>`).join('')}</section>
+<section><details><summary>決算書をもう一度見る</summary><p class="sm">単位：百万円</p>${books(c)}</details><div class="row" style="margin-top:16px"><button id="re">条件を変えてやり直す</button><button class="pri" id="nx">${C.some((x,i)=>!S[i])?'次の案件へ':'一覧へ戻る'}</button></div></section>`;scrollTo(0,0)}
+const to=h=>{location.hash==h?route():location.hash=h};
+function route(){const i=+location.hash.slice(2)-1;if(/^#c\d+$/.test(location.hash)&&C[i]){cur=i;S[i]&&!redo?result():open(i);redo=false}else home()}
+let redo=false;addEventListener('hashchange',route);$('home').onclick=()=>to('#list');
+$('m').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.parentElement.id;
+if(b.dataset.i)to('#c'+(+b.dataset.i+1));else if(b.dataset.j){ask.push(+b.dataset.j);qa()}else if(p=='sz'){o.sz=+b.dataset.v;upd()}else if(p=='col'){o.col=!!+b.dataset.v;upd()}
+else if(b.id=='go')decide();else if(b.id=='re'){redo=true;route()}else if(b.id=='nx'){const n=C.findIndex((x,i)=>!S[i]);to(n<0?'#list':'#c'+(n+1))}};
+$('m').oninput=e=>{if(e.target.id=='est')est=+e.target.value;if(e.target.id=='rt')o.r=+e.target.value;upd()};
+route();
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
+}
+</script></body></html>
