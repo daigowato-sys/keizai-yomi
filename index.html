@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>経済よみ</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="経済よみ"><meta name="theme-color" content="#1240e0"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0f1c,#eef1fb);--sub:light-dark(#4b5470,#a9b2cf);--zone:light-dark(#eef2ff,#151b30);--line:light-dark(#c5cee8,#333d60);--co:light-dark(#1240e0,#8ca6ff);--strip:light-dark(#1240e0,#1a2f8f);--on:light-dark(#fff,#0a0d18);--up:light-dark(#c8102e,#ff7b88);--dn:light-dark(#087a4b,#4fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Space Grotesk","Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.3}h3{font-size:18px;line-height:1.45}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);padding:6px 16px;border-radius:4px;cursor:pointer}
+button:disabled{cursor:default}
+button.pri{background:var(--co);color:var(--on);border-color:var(--co);font-weight:700}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.sm{font-size:14px;color:var(--sub);line-height:1.65}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+[hidden]{display:none!important}a{color:var(--co)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--strip);color:#fff}
+header .w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding-top:12px}
+header h1{font-size:24px;line-height:1.3}header p{font-size:14px}
+nav{display:flex;width:100%;gap:4px}
+nav button{background:none;border:0;border-radius:4px 4px 0 0;color:#fff;font-weight:700;padding:8px 18px}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav button:focus-visible{outline-color:#fff;outline-offset:-4px}
+</style>
+<header><div class="w"><h1>経済よみ</h1><p id="stat">読み込み中</p>
+<nav><button id="n-today" data-v="today">今日</button><button id="n-yosou" data-v="yosou">予想</button><button id="n-score" data-v="score">成績</button></nav></div></header>
+
+<style>
+main{padding-block:20px 64px}
+#days{display:flex;gap:6px;overflow-x:auto;padding:4px 4px 12px}
+#days button{flex:none;width:44px;padding:0;font-weight:600}
+#days .done{background:var(--zone);color:var(--co);border-color:var(--co)}
+#days [aria-current=true]{background:var(--co);color:var(--on);border-color:var(--co)}
+.two{display:grid;gap:28px;margin-top:12px}
+.lesson p+p{margin-top:14px}.lesson h2{margin:4px 0 14px}
+.key{background:var(--zone);padding:14px 16px;font-weight:700}
+.puz{background:var(--zone);padding:20px}
+.node{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+.node.first{background:var(--strip);color:#fff;border-color:var(--strip);font-weight:700}
+.link{width:3px;height:20px;background:var(--co);margin-left:28px}
+.node .row{margin-top:8px}.node .row button{flex:1 1 110px;font-weight:700}
+.res{font-weight:700;font-size:18px}.u{color:var(--up)}.d{color:var(--dn)}
+.node .sm{margin-top:4px}
+.end{margin-top:16px}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px}}
+</style>
+<main class="w">
+<section id="v-today">
+<div id="days" aria-label="日ごとの課題"></div>
+<div class="two"><div class="lesson" id="lesson"></div>
+<div class="puz"><h3>因果パズル</h3><p class="sm">次に何が起きやすいかを選ぶ。ほかの条件は変わらないとして考えます。</p><div id="chain" style="margin-top:14px"></div></div></div>
+</section>
+
+<style>
+#form{margin-top:32px;border-top:3px solid var(--co);padding-top:20px;display:grid;gap:16px}
+#form label{font-weight:700;display:block}
+#form input[type=text],#form input[type=date],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px;font-size:16px;min-height:44px}
+#pre{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px}#pre button{flex:none;max-width:270px;text-align:left;line-height:1.45;font-size:14px}
+#pre [aria-pressed=true]{border:2px solid var(--co);background:var(--zone)}
+.f2{display:grid;gap:16px}@media(min-width:700px){.f2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+input[type=range]{width:100%;height:44px;accent-color:var(--co);margin:0}
+#pv{font-size:40px;font-weight:600;line-height:1.1;color:var(--co)}
+</style>
+<section id="v-yosou"><div id="list"></div></section>
+<form id="form"><div><h2>予想を立てる</h2><p class="sm" id="now">2026年12月15日時点の目安：日銀の政策金利 1.25%、米国の政策金利 4.00〜4.25%、ドル円は161円前後。予想する前に最新の値を確かめてください。</p></div>
+<div><label>お題を選ぶか、自分で書く</label><div id="pre"></div></div>
+<div><label for="q">何が起きる？</label><input type="text" id="q" maxlength="140" required placeholder="例：1週間後、ドル円は今より円安になっている"></div>
+<p class="sm" id="hint" hidden></p>
+<div class="f2"><div><label for="base">今の値（あれば）</label><input type="text" id="base" maxlength="40" placeholder="例：161.20円"></div>
+<div><label for="due">答え合わせの日</label><input type="date" id="due" required></div></div>
+<div><label for="p">起きる確率</label><div id="pv" aria-hidden="true">60%</div><input type="range" id="p" min="5" max="95" step="5" value="60"><p class="sm" id="pw"></p></div>
+<div><label for="why">そう考える理由</label><textarea id="why" rows="3" maxlength="600" required placeholder="「Aだから、Bになりやすい」の形で書くと、あとで外れた原因を探しやすい"></textarea></div>
+<div class="row"><button class="pri" id="add">この予想を記録する</button><span class="sm" id="saved" role="status"></span></div></form>
+
+<style>
+.card{border-top:1px solid var(--line);padding:18px 0;display:grid;gap:8px}
+.card .big{font-size:30px;font-weight:600;line-height:1.1;color:var(--co)}
+.ai{background:var(--zone);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.grp{margin-top:28px}.grp h2{margin-bottom:10px}
+</style>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;background:var(--zone);padding:20px}
+.figs b{display:block;font-size:40px;line-height:1.15;font-weight:600;color:var(--co)}
+.cal{display:grid;grid-template-columns:96px minmax(0,1fr) 92px;gap:12px;align-items:center;padding:8px 0}
+.bar{position:relative;height:26px;background:var(--zone)}.bar i{position:absolute;inset:0 auto 0 0;background:var(--co)}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.rev{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.rev button{flex:none}
+</style>
+<section id="v-score"><div id="score"></div></section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const L=[
+{t:'金利は「お金の値段」',l:'お金を借りる側にとって、金利は使用料です。金利が高いと、住宅ローンや設備投資の負担が増えるので、借りてまで使う人は減ります。反対に、預ける側の受け取りは増えます。',k:'金利が上がる＝借りて使うより、貯める方が得になりやすい。',s:'世の中の金利が上がる',c:[['企業の借入コスト',1,'利息の支払いが増える。'],['新しい工場などへの設備投資',0,'もうけが利息を上回る案件が減る。'],['景気の勢い',0,'投資と消費が弱まる方向に働く。']],w:'jgb'},
+{t:'日銀は何を動かしているのか',l:'日銀が直接の目標にしているのは、銀行どうしが一晩だけお金を貸し借りする金利（無担保コールレート）です。この短い金利が、変動型の住宅ローンや預金の金利に伝わります。日銀の目標は、物価上昇率2%の安定です。',k:'政策金利は、いちばん短い金利。そこから世の中へ広がる。',s:'日銀が利上げする',c:[['銀行どうしの短期の金利',1,'日銀が誘導する目標そのもの。'],['変動型の住宅ローン金利',1,'短期の金利に連動して見直されやすい。'],['ローンがある家計の自由に使えるお金',0,'返済額が増える分だけ減る。'],['物価を押し上げる力',0,'需要が弱まり、値上げしにくくなる。']],w:'usdjpy'},
+{t:'インフレには2種類ある',l:'買いたい人が増えて起きるのが「需要が引っ張る」インフレ。原材料や人件費が上がって起きるのが「コストが押す」インフレです。後者は、賃金が追いつかなければ家計を苦しくします。',k:'同じ物価高でも、原因によって景気への意味が違う。',s:'輸入する原材料が値上がりする',c:[['企業の仕入れコスト',1,'同じ量を仕入れるのに多く払う。'],['お店の販売価格',1,'コストの一部が価格に転嫁される。'],['賃金が変わらない家計の買える量',0,'実質賃金が下がる。'],['個人消費の量',0,'同じ給料で買える物が減る。']],w:'oil'},
+{t:'実質金利で考える',l:'金利が3%でも、物価が4%上がるなら、預けたお金で買える量は減ります。金利から、予想される物価上昇率を引いたものが実質金利です。人や企業の行動を左右するのは、こちらだと考えます。',k:'実質金利 ≒ 名目金利 − 予想インフレ率',s:'名目金利は同じまま、予想インフレ率だけが上がる',c:[['実質金利',0,'引き算の「引く側」が大きくなる。'],['お金を借りる人の実質的な負担',0,'将来返すお金の価値が目減りする。'],['借りて投資する意欲',1,'負担が軽いので、前倒しで使いやすい。']],w:'jgb'},
+{t:'債券の価格と利回りは逆に動く',l:'毎年2円もらえる債券を100円で買えば、利回りは約2%。同じ債券が95円に値下がりすれば、安く買えた人の利回りは2%より高くなります。受け取る利息が固定だから、価格と利回りは逆向きです。',k:'債券が売られる → 価格が下がる → 利回りが上がる。',s:'国債を売りたい人が増える',c:[['国債の価格',0,'売りが多ければ値下がりする。'],['国債の利回り',1,'同じ利息を安い値段で買えるから。'],['国債をすでに持つ銀行の含み損',1,'持っている国債の時価が下がる。']],w:'jgb'},
+{t:'短期金利と長期金利',l:'短期金利は中央銀行の影響が強く、長期金利は市場の予想で動きます。10年金利には「これから10年の短期金利の平均予想」と、「長く貸す不安への上乗せ」が入っています。だから、利上げの前から長期金利は動きます。',k:'長期金利 ≒ 将来の短期金利の予想 ＋ 上乗せ分',s:'「日銀は今後も何度も利上げする」と予想が変わる',c:[['将来の短期金利の予想',1,'予想そのものが切り上がる。'],['今日の10年国債の利回り',1,'将来の予想を先に反映する。'],['固定型の住宅ローン金利',1,'長期金利を参考に決まる。']],w:'jgb'},
+{t:'復習：利上げが届くまで',l:'ここまでをつなげます。利上げは、借り入れ、為替、資産価格などの道を通って、時間をかけて経済に届きます。効果がはっきりするまで1年以上かかるという見方が多く、中央銀行は先を読んで動く必要があります。',k:'政策の効果は遅れてくる。だから「予想」が大事になる。',s:'中央銀行が予想外の利上げをする',c:[['市場の短期金利',1,'政策金利に引っ張られる。'],['その国の通貨の価値',1,'金利の高い通貨は買われやすい。'],['輸入品の値段',0,'通貨が強いと、海外の物を安く買える。'],['物価上昇率',0,'需要と輸入物価の両方から下がる方向。']],w:'usdjpy'},
+{t:'金利差とドル円',l:'同じ100万円でも、金利の高い国で運用した方が利息は多くなります。そのため、米国の金利が日本より高いほど、円を売ってドルを買う動きが出やすくなります。大事なのは片方の金利ではなく「差」と、その変化の予想です。',k:'日米の金利差が広がる → 円安・ドル高になりやすい。',s:'米国の金利だけが上がる',c:[['日米の金利差',['広がる','縮まる'],0,'もともと高い米国側が、さらに上がる。'],['ドルを買いたい人',['増える','減る'],0,'ドルで持つ方が利息が多い。'],['円の価値',['円安','円高'],0,'円を売ってドルを買うから。']],w:'usdjpy'},
+{t:'円安で得をする人、損をする人',l:'1ドルの売上は、1ドル100円なら100円、160円なら160円になります。海外で稼ぐ企業の円建て利益は増えます。一方、燃料や食料は輸入が多いため、輸入企業と家計の負担は重くなります。',k:'円安は「海外で稼ぐ側」に追い風、「海外から買う側」に逆風。',s:'円安が進む',c:[['輸出企業の円に直した売上',1,'同じドルの売上が、多くの円になる。'],['電力会社の燃料費',1,'燃料の多くを外貨で輸入している。'],['輸入食品の値段',1,'仕入れ値が円で見ると高くなる。'],['海外旅行に行く日本人の割安感',0,'現地の物が円で見ると高い。']],w:'nikkei'},
+{t:'米国の雇用統計がなぜ騒がれるか',l:'米国の中央銀行にあたるFRBは、「雇用の最大化」と「物価の安定」の2つを目標にしています。雇用が強すぎると、賃金と物価が上がると見て引き締めに傾きます。だから雇用の数字ひとつで、世界の金利と為替が動きます。',k:'市場は雇用そのものより「FRBがどう動くか」を読んでいる。',s:'米国の雇用が予想よりずっと強い',c:[['FRBが利上げするという予想',1,'景気の過熱と物価高を警戒する。'],['米国債の利回り',1,'将来の金利の予想が上がる。'],['ドル円',['円安・ドル高','円高・ドル安'],0,'日米の金利差が広がる方向。']],w:'usdjpy'},
+{t:'経常収支と円の需要',l:'経常収支は、貿易、サービス、海外投資からの収入などを合計したものです。日本は貿易で稼ぐ形から、海外投資の利子や配当で稼ぐ形に変わりました。ただし、その収入を海外で再投資すれば、円には戻りません。',k:'黒字でも、円に替えられなければ円高の力は弱い。',s:'燃料の輸入額が増える',c:[['貿易収支',['黒字の方向','赤字の方向'],1,'輸入の支払いが増える。'],['支払いのためにドルを買う量',1,'燃料の代金は主にドルで払う。'],['円の価値',['円高の方向','円安の方向'],1,'円を売ってドルを買うため。']],w:'usdjpy'},
+{t:'為替介入のしくみ',l:'急な円安を抑えたいとき、財務省が判断し、日銀が実務を担って、ドルを売って円を買います。使うドルは外貨準備なので、限りがあります。金利差など円安の原因が残っていると、効果は長続きしにくいとされます。',k:'介入は時間を稼ぐ手段。流れの原因は別に見る。',s:'政府が「円買い・ドル売り」介入をする',c:[['市場に出るドルの量',['増える','減る'],0,'持っているドルを売る。'],['直後の円の価値',['円安','円高'],1,'大量の円買いが入る。'],['日本の外貨準備',['増える','減る'],1,'ドルを使った分だけ減る。']],w:'usdjpy'},
+{t:'原油高は日本に何をもたらすか',l:'日本は原油のほとんどを輸入しています。原油高は、海外の産油国にお金を渡す量が増えることを意味し、国内の所得を減らします。物価は上がるのに景気は弱まるため、中央銀行は難しい判断を迫られます。',k:'原油高＝物価高と景気悪化が同時に来やすい。',s:'原油価格が急に上がる',c:[['ガソリンと電気の料金',1,'燃料費が反映される。電気は数か月遅れる。'],['運送会社の利益',0,'燃料費をすぐには運賃に転嫁できない。'],['家計がほかに使えるお金',0,'光熱費と交通費に取られる。'],['消費者物価指数',1,'エネルギーと、運ぶ物の値段が上がる。']],w:'oil'},
+{t:'「織り込み済み」とは',l:'市場は、予想された未来を先に値段へ入れます。だから「利上げしたのに円安」も起こります。値段を動かすのは出来事そのものより、予想とのずれです。結果を見る前に「市場は何を予想しているか」を確かめましょう。',k:'値動き ＝ 実際の結果 − 事前の予想',s:'ほぼ確実と見られていた利上げが見送られる',c:[['市場にとっての驚き',['大きい','小さい'],0,'予想と反対の結果だった。'],['短期の国債利回り',0,'入っていた利上げの分がはがれる。'],['その国の通貨',['買われる','売られる'],1,'期待された金利がつかない。']],w:'usdjpy'},
+{t:'PERで株の割高・割安を見る',l:'PERは、株価が1株あたり利益の何倍かを示します。株価1,500円で1株利益100円なら15倍。高いPERは割高とも読めますが、「利益がこれから伸びる」という期待の表れでもあります。比べるなら同じ業種どうしです。',k:'株価 ＝ 1株利益 × PER（期待の大きさ）',s:'会社が「来年の利益は大きく伸びる」と発表する',c:[['予想される1株利益',1,'会社の見通しが上がった。'],['株価',1,'将来の利益を先に反映する。'],['株価が動かなかった場合の予想PER',0,'分母の利益だけが増えるから。']],w:'nikkei'},
+{t:'金利と株価の綱引き',l:'株の値段は、将来の利益を今の価値に直した合計と考えられます。金利が上がるほど、遠い将来の利益は小さく評価されます。利益がずっと先にある成長企業ほど、この影響を強く受けます。',k:'金利上昇は、遠い将来の利益ほど安く見せる。',s:'長期金利が大きく上がる',c:[['将来の利益の「今の価値」',0,'割り引く率が大きくなる。'],['赤字の成長企業の株価',0,'利益のほとんどが遠い将来にある。'],['株と比べた国債の魅力',1,'安全な国債でも利息が多くもらえる。']],w:'spx'},
+{t:'決算書は3枚で読む',l:'損益計算書は「1年でいくらもうけたか」、貸借対照表は「何を持ち、いくら借りているか」、キャッシュフロー計算書は「現金がどう動いたか」です。売っても代金が未回収なら、利益は出ても現金は増えません。',k:'黒字でも、現金がなくなれば倒産する。',s:'代金の回収が3か月遅れる',c:[['今期の会計上の利益',['変わらない','なくなる'],0,'売った時点で売上になる。'],['売掛金（まだもらっていない代金）',1,'未回収の分がたまる。'],['手元の現金',0,'支払いが先に来る。'],['運転資金の借り入れの必要',1,'回収まで、つなぐお金がいる。']],w:'topix'},
+{t:'ROEとPBR',l:'ROEは、株主のお金で何%もうけたか。PBRは、株価が1株あたり純資産の何倍かです。PBRが1倍を下回ると、市場は「持っている資産ほどの価値を生んでいない」と見ている、と読まれます。',k:'PBR ＝ ROE × PER',s:'利益は同じまま、自社株を買って自己資本を減らす',c:[['自己資本',0,'株主に現金を返した形になる。'],['ROE',1,'分母の自己資本が小さくなる。'],['会社の財務の余裕',0,'損失を受け止める厚みが減る。']],w:'nikkei'},
+{t:'銀行はどうやってもうけるか',l:'銀行は、低い金利で預金を集め、高い金利で貸します。この差が「利ざや」です。預金金利は上がるのが遅く、貸出金利は早く上がりやすいため、利上げの初めは追い風になりがちです。ただし、持っている国債は値下がりします。',k:'利上げは「利ざや改善」と「国債の含み損」の両面で見る。',s:'日銀が利上げする',c:[['変動金利で貸したお金の利息',1,'短期金利に連動する。'],['銀行の利ざや',1,'預金より貸出の金利が早く上がる場合。'],['保有する国債の時価',0,'金利上昇は債券価格の下落。'],['返済に苦しむ企業',['増える','減る'],0,'利払いが重くなる。']],w:'bank'},
+{t:'総合商社の稼ぎ方',l:'商社の利益は、物を売り買いする手数料だけではありません。資源の権益、発電所、小売などに投資し、持ち分に応じた利益や配当を受け取ります。そのため、資源価格、為替、金利がそろって業績に効きます。',k:'商社は「投資会社」の目で見ると分かりやすい。',s:'銅や鉄鉱石の価格が下がる',c:[['資源の権益からの利益',0,'売値が下がり、採掘コストはあまり変わらない。'],['権益の評価額を切り下げる損失の可能性',1,'将来の収入の見込みが下がる。減損という。'],['資源以外の事業の大切さ',1,'電力や小売などが利益を支える。']],w:'topix'},
+{t:'信用リスクと上乗せ金利',l:'返せなくなる可能性が高い相手には、高い金利で貸します。国債の利回りに上乗せされる分が、信用スプレッドです。不況が近いと感じられると、この幅は広がります。景気の体温計としても使われます。',k:'貸出金利 ≒ 安全な金利 ＋ 返ってこない危険の分',s:'景気後退の不安が強まる',c:[['企業が倒産する予想確率',1,'売上の減少に耐えられない会社が増える。'],['社債の上乗せ金利',1,'投資家は危険の分だけ高い利回りを求める。'],['格付けの低い会社の資金調達',['楽になる','難しくなる'],1,'貸し手が慎重になる。']],w:'spx'},
+{t:'GDPを分解する',l:'GDPは、国内で新しく生まれた価値の合計です。使い道で見ると、消費、投資、政府支出、輸出から輸入を引いたもの、に分けられます。「成長した」と聞いたら、どの部品が伸びたかを見ると中身が分かります。',k:'GDP ＝ 消費 ＋ 投資 ＋ 政府支出 ＋（輸出 − 輸入）',s:'海外からの観光客が増える',c:[['サービスの輸出',1,'国内での買い物も、相手が外国人なら輸出扱い。'],['日本のGDP',1,'輸出が増えた分、押し上げる。'],['宿泊業の人手不足',1,'需要の増加に、人の数が追いつきにくい。']],w:'nikkei'},
+{t:'失業率と賃金',l:'働く人が足りないと、企業は賃金を上げて人を集めます。その分を価格にのせると、物価も上がります。日銀は、賃金と物価がそろって緩やかに上がる状態を重視しています。実質賃金は、名目賃金から物価の分を引いたものです。',k:'賃金の伸びが物価の伸びを超えて、はじめて暮らしは楽になる。',s:'人手不足が深刻になる',c:[['企業が示す賃金',1,'人を取り合うため。'],['サービスの価格',1,'費用に占める人件費の割合が大きい。'],['日銀が利上げする可能性',1,'賃金を伴う物価上昇は、利上げの理由になる。']],w:'jgb'},
+{t:'財政政策と国債',l:'政府が減税や支出を増やすと、短期的には需要が増えます。財源を国債でまかなえば、国債の発行が増えます。景気が弱いときと、すでに物価が上がっているときでは、同じ政策でも効き方が違います。',k:'誰がお金を使い、誰が国債を買うのかをセットで見る。',s:'政府が国債を財源に、大きな経済対策を打つ',c:[['当面の需要',1,'政府や家計の支出が増える。'],['国債の発行量',1,'財源を借り入れでまかなう。'],['長期金利',1,'国債の供給が増え、物価の予想も上がりやすい。'],['将来の利払い費',1,'借り入れと金利の両方が効く。']],w:'jgb'},
+{t:'量的緩和と量的引き締め',l:'中央銀行が国債を大量に買うのが量的緩和です。国債の値段を支え、長い金利を下げます。反対に、買う量を減らし、満期が来た分を買い直さないのが量的引き締めです。日銀も国債の買い入れを減らしてきました。',k:'政策金利は短い金利、国債の買い入れは長い金利に効く。',s:'日銀が国債を買う量を減らす',c:[['国債の大口の買い手',['増える','減る'],1,'最大の買い手が引く。'],['国債の価格',0,'需要が減る。'],['長期金利',1,'価格と逆に動く。'],['民間の投資家にとっての国債の利回りの魅力',1,'以前より高い利回りで買える。']],w:'jgb'},
+{t:'逆イールドは不況のサイン？',l:'ふつうは、長く貸すほど金利が高くなります。これが逆転し、短い金利の方が高くなるのが逆イールドです。米国では過去に、景気後退の前に現れることが多くありました。ただし時期は当てにくく、外れることもあります。',k:'逆イールド ＝「今の金利は高いが、将来は下がる」という予想。',s:'市場が「近いうちに不況が来て利下げになる」と考える',c:[['将来の短期金利の予想',0,'不況なら中央銀行は利下げする。'],['10年国債の利回り',0,'将来の低い金利を先に反映する。'],['長短の金利差',['広がる','縮む、または逆転する'],1,'短期は高いまま、長期だけ下がる。']],w:'spx'},
+{t:'NPVで投資を決める',l:'将来もらうお金は、今もらうお金より価値が低いと考えます。将来の現金を「割引率」で今の価値に直し、投資額を引いたのがNPVです。プラスなら価値を生む案件。発電所のように、回収に何十年もかかる事業ほど、割引率に左右されます。',k:'年5%なら、10年後の100万円の今の価値は約61万円。',s:'発電所の計画中に、金利が上がる',c:[['計算に使う割引率',1,'お金を集めるコストが上がる。'],['20年後の収入の今の価値',0,'遠い将来ほど大きく割り引かれる。'],['計画のNPV',0,'投資額は最初に払い、収入はあとから来る。'],['投資が見送られる可能性',1,'マイナスになれば実行しにくい。']],w:'topix'},
+{t:'分散投資とリスク',l:'金融でいうリスクは、危険というより「結果のばらつき」です。違う動きをする資産を組み合わせると、ばらつきを抑えられます。ただし、世界的な危機では多くの資産が一緒に下がるので、分散しても損はなくなりません。',k:'分散で減らせるのは個別の事情。市場全体の揺れは残る。',s:'1社だけの株から、多くの業種の株に分ける',c:[['1社の不祥事で受ける打撃',0,'全体に占める割合が小さい。'],['資産全体の値動きのばらつき',0,'上げ下げが一部打ち消し合う。'],['世界的な株安の影響',['ほぼ消える','残る'],1,'市場全体のリスクは分散できない。']],w:'spx'},
+{t:'AIは雇用と賃金をどう変えるか',l:'仕事を「作業の集まり」と見ると、AIは一部の作業を代わりにこなし、別の作業では人を助けます。賃金や雇用がどう動くかは、代わりになる力と、生産性が上がって仕事が増える力の差で決まります。結論はまだ研究の途中です。',k:'職業ごとではなく、作業ごとに「代替」か「補完」かを見る。',s:'ある職種の主な作業をAIが安くこなせるようになる（需要は増えないとする）',c:[['その作業を人に頼む量',0,'安い方に置き換わる。'],['その作業しかできない人の賃金',0,'労働への需要が減る。'],['AIの結果を判断する技能の価値',1,'補い合う作業は、かえって必要になりやすい。']],w:'spx'},
+{t:'総まとめ：ひとつのニュースから',l:'最後は、金利、為替、物価、企業業績をひと続きで考えます。現実には反対向きの力も同時に働きます。「どの道が、どれくらい強いか」を考え、確率で表すこと。それが経済の見方の土台になります。',k:'ニュースを見たら「だから次は？」を3回くり返す。',s:'米国の物価上昇率が、予想より大きく上振れる',c:[['FRBが利上げするという予想',1,'物価を抑える必要が強まる。'],['日米の金利差の予想',['広がる','縮まる'],0,'米国側の金利予想が上がる。'],['ドル円',['円高・ドル安','円安・ドル高'],1,'ドルが買われやすい。'],['日本の輸入物価',1,'円安で仕入れ値が上がる。'],['日銀が利上げする理由',1,'輸入物価の上昇が、国内の物価に広がりうる。']],w:'usdjpy'}];
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>iso(new Date());
+const jd=s=>{const a=String(s).split('-');return a.length==3?`${+a[0]}年${+a[1]}月${+a[2]}日`:''};
+const week=()=>{const d=new Date();d.setDate(d.getDate()+7);while([0,6].includes(d.getDay())||(d.getMonth()==11&&d.getDate()==31)||(d.getMonth()==0&&d.getDate()<4))d.setDate(d.getDate()+1);return iso(d)};
+const W={usdjpy:['ドル円は今より円安になっている','日米の金利差、介入への警戒、今週の重要な発表を考える。'],nikkei:['日経平均は今より高い','為替、米国株、直前の上げ下げの大きさを考える。'],jgb:['日本の10年国債利回りは今より高い','日銀の発言、国債の入札、米国の金利を考える。'],spx:['S&P500は今より高い','米国の金利、企業決算、重要な統計を考える。'],oil:['原油（WTI）は今より高い','産油国の動き、在庫、世界の景気を考える。'],topix:['TOPIXは今より高い','為替と、銀行・商社・自動車など大型株の材料を考える。'],bank:['三菱UFJフィナンシャル・グループの株価は今より高い','長期金利と日銀の見通しを考える。']};
+const E=[['2026-12-18','12月の日銀会合で、政策金利が1.50%以上に引き上げられる','1.25%','12月上旬の時点で、市場は9割以上の確率で利上げを見込んでいた。それを自分の確率に反映するか。'],['2026-12-18','日銀会合の結果が出た日の夜、ドル円は前日の夜より円安になっている','','利上げは織り込み済みか。総裁会見の受け止められ方が鍵になる。'],['2027-01-08','12月分の米失業率が4.0%より高い','11月分 4.0%','発表は日本時間の1月8日22時30分。0.1ポイントの変化は珍しくない。'],['2027-01-13','12月分の米消費者物価指数が、前月比で0.3%以上上がる','','発表は日本時間の1月13日22時30分。ガソリン価格の動きを確かめる。'],['2027-01-22','1月の日銀会合で、政策金利が引き上げられる','','12月の会合の結果と総裁の発言を先に確認する。連続の利上げは過去にどれくらいあったか。'],['2027-01-28','1月のFOMCで、米国の政策金利が引き上げられる','4.00〜4.25%','結果は日本時間の1月28日4時ごろ。雇用統計とCPIのあとで見直すと学びが多い。'],['2027-03-18','3月の日銀会合で、政策金利が引き上げられる','','春闘の賃上げ率と、1月の会合の内容が材料になる。']];
+
+let docs=new Map,mode='ok',view='today',day=0,step=0,ans=[],pick=-1;
+const KEY='keizai-yomi';
+try{docs=new Map(Object.entries(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch{}
+mode='ok';
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(docs)));mode='ok'}catch{mode='fail'}head()}
+function save(id,v){v?docs.set(id,v):docs.delete(id);persist()}
+const all=k=>[...docs].map(([id,v])=>({...v,id})).filter(v=>v.kind==k);
+const dayDoc=i=>docs.get('day'+pad(i+1));
+const D=[[/意欲|力$|勢い|という予想|理由|魅力|割安感|必要$|大切さ/,['強まる','弱まる']],[/負担|ばらつき|打撃|余裕|利ざや/,['大きくなる','小さくなる']],[/含み損|売上|利息|新しい工場|コスト|発行量|量$|費$/,['増える','減る']],[/価|金利|利回り|値段|料金|率|指数|NPV|ROE|PER|賃金|可能性/,['上がる','下がる']],[/./,['増える','減る']]];
+const opt=c=>Array.isArray(c[1])?{o:c[1],a:c[2],y:c[3]}:{o:D.find(x=>x[0].test(c[0]))[1],a:c[1]?0:1,y:c[2],ud:1};
+const streak=()=>{const s=new Set(all('day').flatMap(d=>d.dates||[d.date])),d=new Date();if(!s.has(iso(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n};
+const dueN=()=>all('pred').filter(p=>p.out==null&&p.due<=today()).length;
+function head(){const m=mode=='fail'?'保存できていません。プライベートブラウズを解除してください':'';
+ $('stat').textContent=[`連続${streak()}日`,`${all('day').length}/30日完了`,m].filter(Boolean).join('　');
+ $('n-yosou').textContent='予想'+(dueN()?`（答え合わせ${dueN()}）`:'')}
+function drawDays(){$('days').innerHTML=L.map((x,i)=>`<button id="day${i}" class="${dayDoc(i)?'done':''}" aria-current="${i==day}" aria-label="${i+1}日目 ${esc(x.t)}${dayDoc(i)?' 完了':''}">${i+1}</button>`).join('');
+ const b=$('day'+day);$('days').scrollLeft=b.offsetLeft-$('days').offsetLeft-120}
+function drawDay(){const x=L[day];$('lesson').innerHTML=`<p class="sm">${day+1}日目</p><h2>${esc(x.t)}</h2><p>${esc(x.l)}</p><p class="key">${esc(x.k)}</p>`;chain();drawDays();presets()}
+function chain(){const x=L[day];let h=`<div class="node first">${esc(x.s)}</div>`;
+ x.c.slice(0,step+1).forEach((c,i)=>{const o=opt(c),done=i<step;h+=`<div class="link"></div><div class="node"><b>${esc(c[0])}は？</b>`;
+ h+=done?`<p class="res ${o.ud?(o.a?'d':'u'):''}">${o.ud?(o.a?'↓ ':'↑ '):''}${esc(o.o[o.a])}</p><p class="sm"><b>${ans[i]==o.a?'○ 正解。':'× 選んだのは「'+esc(o.o[ans[i]])+'」。'}</b>${esc(o.y)}</p>`:`<div class="row">${o.o.map((t,j)=>`<button data-a="${j}" id="ans${j}">${esc(t)}</button>`).join('')}</div>`;h+='</div>'});
+ if(step>=x.c.length){const ok=ans.filter((a,i)=>a==opt(x.c[i]).a).length;h+=`<div class="end"><h3>${x.c.length}問中${ok}問正解</h3><p class="sm">${ok==x.c.length?'この流れはつかめています。下で、今日のテーマを予想に使ってみましょう。':'間違えたつながりを声に出して説明できれば十分です。'}</p><div class="row" style="margin-top:10px"><button id="again">もう一度解く</button>${day<29?'<button id="next" class="pri">次の日へ</button>':''}</div></div>`}
+ $('chain').innerHTML=h}
+$('chain').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='again'){step=0;ans=[];chain();return}
+ if(b.id=='next'){go(day+1);scrollTo(0,0);return}
+ ans.push(+b.dataset.a);step++;const x=L[day];
+ if(step==x.c.length){const ok=ans.filter((a,i)=>a==opt(x.c[i]).a).length,old=dayDoc(day);save('day'+pad(day+1),{kind:'day',n:day+1,ok,of:x.c.length,date:today(),dates:[...new Set([...(old?.dates||[]),today()])].slice(-40)});drawDays()}
+ chain();($('ans0')||$('again')).focus({preventScroll:true})};
+function go(i){day=i;step=0;ans=[];pick=-1;drawDay()}
+$('days').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.id.slice(3))};
+
+let P=[];
+function presets(){const w=L[day].w,keys=[w,...Object.keys(W).filter(k=>k!=w)];
+ const wk=keys.map(k=>({q:`${jd(week())}の時点で、${W[k][0]}`,s:'1週間後、'+W[k][0],due:week(),base:'',h:W[k][1]+' 比べる基準になるので、今の値も書いておく。'}));
+ const ev=E.filter(e=>e[0]>=today()).map(e=>({q:e[1],s:`${+e[0].slice(5,7)}/${+e[0].slice(8)}　${e[1]}`,due:e[0],base:e[2],h:e[3]}));
+ P=[wk[0],...ev,...wk.slice(1)];
+ $('pre').innerHTML=P.map((p,i)=>`<button type="button" id="pre${i}" aria-pressed="${i==pick}">${esc(p.s)}</button>`).join('')}
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=+b.id.slice(3);const p=P[pick];$('q').value=p.q;$('due').value=p.due;$('base').value=p.base;$('hint').textContent='考えるヒント：'+p.h;$('hint').hidden=false;[...$('pre').children].forEach((c,i)=>c.setAttribute('aria-pressed',i==pick))};
+const word=v=>v>=90?'ほぼ確実。10回に1回以下しか外れないと思うときだけ使う。':v>=75?'かなり自信がある。4回に3回以上は当たるはず。':v>=55?'どちらかといえば起きそう。':v>=50?'五分五分。材料を足すと、どちらに傾く？':v>=30?'どちらかといえば起きなさそう。':'おそらく起きない。';
+$('p').oninput=()=>{$('pv').textContent=$('p').value+'%';$('pw').textContent=word(+$('p').value)};
+$('form').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim(),why=$('why').value.trim();if(!q||!why){$('saved').textContent='予想と理由を書いてください。';return}
+ save('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),{kind:'pred',q,why,base:$('base').value.trim(),due:$('due').value,p:+$('p').value,at:today(),day:day+1,out:null,note:''});
+ $('q').value=$('why').value=$('base').value='';pick=-1;$('due').value=week();$('hint').hidden=true;presets();list();$('saved').textContent='記録しました。「予想」で確認できます。'};
+
+const tmp={};
+function card(p){const ready=p.due<=today(),id=p.id,hit=p.out!=null&&(p.p==50?null:(p.p>50)==(p.out==1));
+ return `<article class="card" data-id="${esc(id)}"><h3>${esc(p.q)}</h3><div class="row"><span class="big">${+p.p}%</span><span class="sm">${jd(p.at)}に予想${p.base?'、当時の値 '+esc(p.base):''}<br>答え合わせ ${jd(p.due)}</span></div><p class="sm">理由：${esc(p.why)}</p>`+
+ (p.out==null?(ready?`<p><b>実際はどうなった？</b></p><div class="row"><button class="pri" data-do="yes" id="y-${id}">起きた</button><button class="pri" data-do="no" id="n-${id}">起きなかった</button><button data-do="del" id="d-${id}">削除</button></div>`:`<div class="row"><button data-do="del" id="d-${id}">削除</button></div>`)
+ :`<p><b>${p.out==1?'起きた':'起きなかった'}。${hit==null?'五分五分の予想':hit?'読みは当たり':'読みは外れ'}</b>　ずれの点数 ${((p.p/100-p.out)**2).toFixed(2)}（0に近いほどよい）</p><label for="t-${id}"><b>振り返り</b></label><textarea id="t-${id}" rows="2" maxlength="600" placeholder="${hit===false?'見落とした材料は？ 因果のどこが切れていた？':'理由も正しかった？ たまたま当たった？'}">${esc(tmp[id]??p.note)}</textarea><div class="row"><button data-do="note" id="o-${id}">振り返りを保存</button><button data-do="rev" id="r-${id}">講評用の文章をコピー</button><button data-do="undo" id="u-${id}">結果を直す</button></div>`)+`<textarea class="ai" id="a-${id}" rows="5" readonly hidden aria-label="講評用の文章"></textarea></article>`}
+function list(){const a=all('pred'),t=today(),by=(x,y)=>x.due<y.due?-1:1,g=[['答え合わせを待っている予想',a.filter(p=>p.out==null&&p.due<=t).sort(by)],['結果待ち',a.filter(p=>p.out==null&&p.due>t).sort(by)],['答え合わせ済み',a.filter(p=>p.out!=null).sort((x,y)=>by(y,x))]];
+ $('list').innerHTML=a.length?g.filter(x=>x[1].length).map(x=>`<div class="grp"><h2>${x[0]}</h2>${x[1].map(card).join('')}</div>`).join(''):'<div class="figs"><div><h2>まだ予想がありません</h2><p>下で最初の予想を立ててみましょう。期限が来ると、ここで答え合わせができます。</p></div></div>'}
+$('list').oninput=e=>{if(e.target.id.startsWith('t-'))tmp[e.target.id.slice(2)]=e.target.value};
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('article').dataset.id,v=docs.get(id),a=b.dataset.do;if(!v)return;
+ const put=o=>save(id,{...docs.get(id),...o});
+ if(a=='del'){if(b.dataset.sure){save(id,null);list()}else{b.dataset.sure=1;b.textContent='もう一度押すと削除'}return}
+ if(a=='yes'||a=='no'){put({out:a=='yes'?1:0,done:today()});list();$('t-'+id).focus();return}
+ if(a=='undo'){put({out:null});list();return}
+ if(a=='note'){put({note:$('t-'+id).value.trim()});delete tmp[id];b.textContent='保存しました';return}
+ const ask=`経済の先生として、私の予想を講評してください。(1)理由の因果のつながりで良い点、(2)抜けていた材料や反対向きの力、(3)確率のつけ方、の順に具体的に。お世辞は不要です。当時の相場や結果はウェブで確かめてください。\n\n予想した日：${v.at}\n予想：${v.q}\n予想時の値：${v.base||'記録なし'}\n起きる確率：${v.p}%\n理由：${v.why}\n答え合わせの日：${v.due}\n結果：${v.out==1?'起きた':'起きなかった'}\n自分の振り返り：${tmp[id]??v.note??''}`;
+ try{await navigator.clipboard.writeText(ask);b.textContent='コピーしました'}catch{const t=$('a-'+id);t.value=ask;t.hidden=false;t.focus();t.select()}};
+
+function score(){const r=all('pred').filter(p=>p.out!=null),n=r.length,br=n?r.reduce((s,p)=>s+(p.p/100-p.out)**2,0)/n:0,ds=all('day'),q=ds.reduce((s,d)=>s+d.of,0),ok=ds.reduce((s,d)=>s+d.ok,0);
+ let h=`<div class="figs"><div><b>${n?br.toFixed(2):'なし'}</b>予想のずれ<p class="sm">0が完璧。全部50%と答えると0.25。</p></div><div><b>${n}件</b>答え合わせ済み</div><div><b>${q?Math.round(ok/q*100)+'%':'なし'}</b>パズル正解率</div></div><div class="grp"><h2>確率は現実と合っているか</h2>`;
+ if(!n)h+='<p>予想の答え合わせをすると、「70%と言ったとき、本当に7割起きたか」がここに出ます。</p>';
+ else{h+='<p class="sm">帯は実際に起きた割合、縦線は自分がつけた確率の平均です。帯が縦線に届かなければ、その確率帯では「起きる」と見積もりすぎています。</p>';
+ [[0,20],[20,40],[40,60],[60,80],[80,101]].forEach(([a,b])=>{const g=r.filter(p=>p.p>=a&&p.p<b);if(!g.length)return;const m=g.reduce((s,p)=>s+p.p,0)/g.length,o=g.reduce((s,p)=>s+p.out,0)/g.length*100;h+=`<div class="cal"><span>${a||5}〜${b==101?95:b-5}%</span><div class="bar"><i style="width:${o}%"></i><u style="left:${m}%"></u></div><span class="sm">実際${Math.round(o)}%<br>${g.length}件</span></div>`});
+ if(n<20)h+=`<p class="sm">まだ${n}件なので、偶然の影響が大きい段階です。20件ほどたまると傾向が見えてきます。</p>`}
+ const weak=ds.filter(d=>d.ok<d.of).sort((a,b)=>a.ok/a.of-b.ok/b.of);
+ h+=`</div><div class="grp"><h2>解き直したいテーマ</h2>${weak.length?weak.map(d=>`<div class="rev"><span>${d.n}日目　${esc(L[d.n-1]?.t)}<br><span class="sm">${d.of}問中${d.ok}問正解</span></span><button data-d="${d.n-1}" id="rv${d.n}">解き直す</button></div>`).join(''):`<p>${ds.length?'間違いが残っているテーマはありません。':'パズルを解くと、間違えたテーマがここに並びます。'}</p>`}</div>`;
+ h+=`<div class="grp"><h2>記録のバックアップ</h2><p>記録はこの端末の中だけにあります。ブラウザのデータを消すと一緒に消えるので、ときどき書き出してください。</p><div class="row" style="margin-top:10px"><button id="exp">書き出す</button><button id="imp">読み込む</button><span class="sm" id="bk" role="status"></span></div><input type="file" id="file" accept=".json,application/json" aria-label="バックアップのファイル" hidden></div>`;
+ $('score').innerHTML=h}
+$('score').onchange=async e=>{if(e.target.id!='file'||!e.target.files[0])return;try{const j=JSON.parse(await e.target.files[0].text());if(j.app!='keizai-yomi'||!j.docs)throw 0;let n=0;for(const [k,v] of Object.entries(j.docs)){const ok=/^[a-z0-9]{1,40}$/.test(k)&&v&&(v.kind=='day'?L[v.n-1]&&v.of>0&&v.ok>=0&&(!v.dates||Array.isArray(v.dates)):v.kind=='pred'&&typeof v.q=='string'&&/^\d{4}-\d\d-\d\d$/.test(v.due)&&v.p>=0&&v.p<=100&&[null,0,1].includes(v.out));if(ok){docs.set(k,v);n++}}persist();drawDays();score();$('bk').textContent=n+'件を読み込みました。'}catch{$('bk').textContent='経済よみのバックアップとして読めませんでした。'}};
+$('score').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='imp'){$('file').click();return}
+ if(b.id=='exp'){const f=new File([JSON.stringify({app:'keizai-yomi',docs:Object.fromEntries(docs)})],'keizai-yomi-'+today()+'.json',{type:'application/json'});const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9999);$('bk').textContent='書き出しました。';return}
+ {go(+b.dataset.d);show('today')}};
+
+function show(v){view=v;for(const k of ['today','yosou','score']){$('v-'+k).hidden=k!=v;k==v?$('n-'+k).setAttribute('aria-current','page'):$('n-'+k).removeAttribute('aria-current')}
+ $('form').hidden=v=='score';if(v=='yosou')list();if(v=='score')score();if(location.hash.slice(1)!=v)history.replaceState(null,'','#'+v);scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['today','yosou','score'].includes(h)&&h!=view)show(h)});
+$('due').value=week();$('due').min=today();$('pw').textContent=word(60);
+{const i=L.findIndex((x,i)=>!dayDoc(i));day=i<0?29:i}drawDay();head();
+show(['today','yosou','score'].includes(location.hash.slice(1))?location.hash.slice(1):'today');
+let seenDay=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!=seenDay){seenDay=today();$('due').min=seenDay;if(!$('q').value)$('due').value=week();presets();head();if(view=='yosou'&&!Object.keys(tmp).length)list()}});
+addEventListener('storage',e=>{if(e.key==KEY){try{docs=new Map(Object.entries(JSON.parse(e.newValue||'{}')))}catch{}head();drawDays()}});
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
