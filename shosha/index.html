@@ -54,7 +54,7 @@ $('m').innerHTML=`<h2>1,500億円を、どの案件に使うか</h2><p style="ma
 <div class="row" style="margin-top:10px"><button class="pri" id="fin" ${n<10?'disabled':''}>${S.k!=null?'決算をもう一度見る':'決算へ進む'}</button>${n<10?'<span class="sm">10件すべて決めると、その後の世界と成績が分かります。</span>':''}</div></div>
 <section><h3>検討中の案件</h3>${P.map((p,i)=>{const v=S.d[i],g=v&&verdict(i,v);return `<button class="file" id="c${i}" data-i="${i}"><span><b>${p.n}</b><span class="sm">${p.w}・${p.k}　投資額 ${yen(p.I)}${v?'<br>'+dsc(i,v):''}</span></span><span class="tag ${g?g[1]:''}">${g?g[0]:'未決'}</span></button>`}).join('')}</section>
 <section><h3>投資判断の言葉</h3>${G.map(g=>`<details><summary>${g[0]}</summary><p>${g[1]}</p></details>`).join('')}</section>
-<section><p class="sm">年ごとの手取りや確率は、学ぶために簡単にした数字です。実際の投資では、税金、借入、契約などを細かく計算します。</p><p style="margin-top:8px"><a href="../">経済よみ</a>　<a href="../ginko/">融資の判断</a></p></section>`;scrollTo(0,0)}
+<section><p class="sm">年ごとの手取りや確率は、学ぶために簡単にした数字です。実際の投資では、税金、借入、契約などを細かく計算します。</p><p style="margin-top:8px"><a href="../">経済よみ</a>　<a href="../ginko/">融資の判断</a>　<a href="../shacho/">社長の決断</a></p></section>`;scrollTo(0,0)}
 const dsc=(i,v)=>v.z?`${v.z==1?'全額':'半分'} ${yen(need(i,v.o)*v.z)}${v.o>=0?'、'+P[i].op[v.o].n:''}`:'見送り';
 const CTL=p=>[['cost','建設費・買収費',.9,1.6,.01,v=>'計画の'+Math.round(v*100)+'%'],['dem','需要・稼働',.6,1.2,.01,v=>'計画の'+Math.round(v*100)+'%'],...(p.b.com?[['com',p.cn,.4,1.6,.01,v=>'今の'+Math.round(v*100)+'%']]:[]),...(p.b.fx?[['fx','ドル円の平均',110,210,1,v=>v+'円']]:[]),...(p.h?[['h','事業を失う確率（年）',0,.08,.001,v=>(v*100).toFixed(1)+'%']]:[]),['dr','割引率',.03,.15,.005,v=>(v*100).toFixed(1)+'%']];
 const surv=h=>t=>Math.pow(1-h,t),val=(x)=>npv(flows(eff(P[cur],o),x,surv(x.h)),x.dr);
